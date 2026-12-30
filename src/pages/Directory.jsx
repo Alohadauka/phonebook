@@ -57,14 +57,13 @@ export function UserTable({ users, isAdmin, onView, onEdit, onDelete }) {
                       Моб. {formatMobile(user.mobilePhone)}
                     </a>
                   ) : null}
-                  {user.cityPhone && <span>Гор. {user.cityPhone}</span>}
-                  {(user.internalPhone || user.mobilePhone || user.cityPhone) && (
+                  {(user.internalPhone || user.mobilePhone) && (
                   <button
                     type="button"
                     className="text-btn"
                     onClick={() =>
                       copy(
-                        [user.internalPhone, user.cityPhone, user.mobilePhone]
+                        [user.internalPhone, user.mobilePhone]
                           .filter(Boolean)
                           .join(", "),
                       )
@@ -72,7 +71,7 @@ export function UserTable({ users, isAdmin, onView, onEdit, onDelete }) {
                   >
                     Копировать
                   </button>)}
-                  {!user.internalPhone && !user.mobilePhone && !user.cityPhone
+                  {!user.internalPhone && !user.mobilePhone
                     ? "—"
                     : null}
                 </div>

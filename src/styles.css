@@ -1247,29 +1247,27 @@ fieldset,
 :root {
   --chart: #087f87;
   --mobile: #627acb;
-  --city: #e49c45;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #172230;
-  --navy: #101c2b;
-  --surface: #233244;
-  --line: #405369;
-  --text: #f0f6fc;
-  --muted: #b2c5d9;
-  --blue: #62dede;
-  --blue-dark: #94efec;
-  --chart: #54d7d5;
-  --mobile: #98acff;
-  --city: #ffbe86;
+  --bg: #15131f;
+  --navy: #110f1c;
+  --surface: #211e30;
+  --line: #403952;
+  --text: #f2efff;
+  --muted: #bbb4d1;
+  --blue: #b69af9;
+  --blue-dark: #cbb7ff;
+  --chart: #b292fb;
+  --mobile: #81a6e9;
   --danger: #ff9bab;
   --danger-soft: #502c3b;
-  --hover: #2c4055;
-  --selected: #204b58;
+  --hover: #302942;
+  --selected: #3c3059;
   --shadow: 0 2px 5px #08152530;
 }
 [data-theme="dark"] :is(.btn-primary,.brand-mark,.nav-item.active,.btn-danger,.toast.danger) {
-  color: #102235;
+  color: #211538;
 }
 [data-theme="dark"] :is(input,select,textarea,.switcher) {
   background-color: var(--bg);
@@ -1283,9 +1281,9 @@ fieldset,
   color: var(--blue);
 }
 [data-theme="dark"] .login-screen {
-  background: radial-gradient(ellipse at top left,#204053,#101b29 75%);
+  background: radial-gradient(ellipse at top left,#372858,#100e19 75%);
 }
-[data-theme="dark"] ::placeholder { color: #a5b7ca; }
+[data-theme="dark"] ::placeholder { color: #ada5c3; }
 .login-card > .theme { float: right; margin: 0 0 6px 6px; }
 .theme:hover { color: var(--blue); }
 .dashboard { gap: 14px; }
@@ -1311,7 +1309,7 @@ fieldset,
   aspect-ratio: 1;
   padding: 16px;
   border-radius: 50%;
-  background: conic-gradient(var(--chart) var(--first),var(--mobile) var(--first) var(--second),var(--city) var(--second));
+  background: conic-gradient(var(--chart) var(--first),var(--mobile) var(--first));
 }
 .ring strong {
   display: grid;
@@ -1326,7 +1324,6 @@ fieldset,
 .distribution b { margin-left: auto; }
 .distribution li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--chart); }
 .distribution li:nth-child(2)::before { background: var(--mobile); }
-.distribution li:last-child::before { background: var(--city); }
 .months { align-items: flex-end; gap: 4px; }
 .months div { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
 .months b { color: var(--text); }
@@ -1353,4 +1350,17 @@ fieldset,
   .topbar { padding-inline: 8px; gap: 5px; }
   .topbar h1 { font-size: 15px; }
   .dashboard .section-head button { width: 100%; }
+}
+
+[data-theme="dark"] :is(.brand-mark, .nav-item.active, .btn-primary, .ring) {
+  box-shadow: 0 0 16px #a077ff24;
+}
+[data-theme="dark"] .stat strong {
+  text-shadow: 0 0 14px #b292fb40;
+}
+[data-theme="dark"] .sidebar :is(.nav-item:not(.active), .role, .brand span) {
+  color: var(--muted);
+}
+[data-theme="dark"] :is(.field input, .field select, .filters select, .search-compact, .search-large):focus-within {
+  box-shadow: 0 0 0 3px #b292fb22;
 }

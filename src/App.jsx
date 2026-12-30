@@ -51,10 +51,7 @@ function UserDialog({ user, onClose }) {
       findSubdivision(subdivisions, user.subdivisionId)?.name || "—",
     ],
     ["Отдел", departments.find((x) => x.id === user.departmentId)?.name],
-    ["Городской номер", user.cityPhone],
     ["Почта", user.email],
-    ["Кабинет", user.room],
-    ["Примечание", user.notes],
     ["Внутренний номер", user.internalPhone || "—"],
     [
       "Мобильный номер",

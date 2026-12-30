@@ -114,20 +114,12 @@ export function validateUser(form) {
     if (!valid || !/^\+?[\d ()-]+$/.test(mobile))
       errors.mobilePhone = "Формат: +7 (900) 000-00-00";
   }
-  const city = form.cityPhone.trim();
-  if (
-    city &&
-    (!/^\+?[\d ()-]+$/.test(city) ||
-      digits(city).length < 5 ||
-      digits(city).length > 15)
-  )
-    errors.cityPhone = "Укажите от 5 до 15 цифр";
   if (
     form.email.trim() &&
     !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())
   )
     errors.email = "Проверьте почту";
-  if (!internal && !mobile && !city && !errors.internalPhone) {
+  if (!internal && !mobile && !errors.internalPhone) {
     errors.internalPhone = "Укажите хотя бы один номер";
   }
   return errors;
@@ -157,7 +149,6 @@ export function phoneCount(users) {
   return users.reduce((count, user) => {
     return (
       count +
-      (user.cityPhone?.trim() ? 1 : 0) +
       (user.internalPhone?.trim() ? 1 : 0) +
       (user.mobilePhone?.trim() ? 1 : 0)
     );
@@ -191,10 +182,7 @@ export function userMatches(
     findSubdivision(subdivisions, user.subdivisionId)?.name || "";
   const text = [
     fullName(user),
-    user.cityPhone,
     user.email,
-    user.room,
-    user.notes,
     departments.find((d) => d.id === user.departmentId)?.name,
     user.rank,
     user.position,
@@ -208,7 +196,7 @@ export function userMatches(
   const queryDigits = digits(normalized);
   if (queryDigits && /^[+\d ()-]+$/.test(normalized)) {
     const phone = queryDigits.replace(/^8(?=\d{10}$)/, "7");
-    return [user.mobilePhone, user.internalPhone, user.cityPhone].some((n) =>
+    return [user.mobilePhone, user.internalPhone].some((n) =>
       digits(n)
         .replace(/^8(?=\d{10}$)/, "7")
         .includes(phone),

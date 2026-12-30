@@ -230,13 +230,6 @@ export default function UserForm({ editId, isAdmin, onCancel, onSaved }) {
               onChange={(event) => update("internalPhone", event.target.value)}
             />
           </Field>
-          <Field label="Городской номер" error={errors.cityPhone}>
-            <input
-              inputMode="tel"
-              value={form.cityPhone}
-              onChange={(e) => update("cityPhone", e.target.value)}
-            />
-          </Field>
           <Field label="Мобильный номер" error={errors.mobilePhone}>
             <input
               value={form.mobilePhone}
@@ -251,18 +244,12 @@ export default function UserForm({ editId, isAdmin, onCancel, onSaved }) {
       <details open={!!errors.email || undefined}>
         <summary>Дополнительные сведения</summary>
         <div className="form-grid">
-          {[
-            ["email", "Электронная почта"],
-            ["room", "Кабинет"],
-            ["notes", "Примечание"],
-          ].map(([k, label]) => (
-            <Field key={k} label={label} optional error={errors[k]}>
-              <input
-                value={form[k]}
-                onChange={(e) => update(k, e.target.value)}
-              />
-            </Field>
-          ))}
+          <Field label="Электронная почта" optional error={errors.email}>
+            <input
+              value={form.email}
+              onChange={(e) => update("email", e.target.value)}
+            />
+          </Field>
           <div>
             <label className="btn btn-ghost file-btn">
               Выбрать фото

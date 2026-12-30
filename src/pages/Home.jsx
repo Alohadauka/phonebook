@@ -36,11 +36,9 @@ export default function Home({
   const types = [
     ["Внутренние", "internalPhone"],
     ["Мобильные", "mobilePhone"],
-    ["Городские", "cityPhone"],
   ].map(([label, key]) => ({ label, count: users.filter(u => u[key]?.trim()).length }));
   const total = phoneCount(users);
   const first = total ? 100 * types[0].count / total : 0;
-  const second = total ? first + 100 * types[1].count / total : 0;
   const now = new Date();
   const months = Array.from({ length: 6 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
@@ -123,7 +121,7 @@ export default function Home({
                   </small>
                 </span>
                 <em>
-                  {user.internalPhone || user.mobilePhone || user.cityPhone}
+                  {user.internalPhone || user.mobilePhone}
                 </em>
               </button>
             ))}
@@ -141,7 +139,7 @@ export default function Home({
           <article className="card">
             <h2>Типы номеров</h2>
             <div className="distribution">
-              <div className="ring" style={{ "--first": first + "%", "--second": second + "%", background: total ? undefined : "var(--line)" }}>
+              <div className="ring" style={{ "--first": first + "%", background: total ? undefined : "var(--line)" }}>
                 <strong>{total}</strong>
               </div>
               <ul>{types.map(t => (

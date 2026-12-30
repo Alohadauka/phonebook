@@ -1,0 +1,21 @@
+name: phonebook
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: sqlite:////app/data/phonebook.db
+      ALLOWED_NETWORKS: "${ALLOWED_NETWORKS:-127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}"
+      SECURE_COOKIE: "${SECURE_COOKIE:-0}"
+    volumes:
+      - data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/me',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+volumes:
+  data:

@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!requirements.txt
+!access.py
+!db.py
+!directory.py
+!exchange.py
+!main.py
+!manage.py
+!alembic.ini
+!migrations/
+!migrations/**
+!dist/
+!dist/**
+**/__pycache__

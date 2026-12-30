@@ -1,0 +1,8 @@
+{
+  "short_name": "Справочник",
+  "name": "Телефонный справочник воинской части",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#102A43",
+  "background_color": "#F3F6FA"
+}

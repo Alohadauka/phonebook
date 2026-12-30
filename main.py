@@ -140,21 +140,21 @@ def activity_summary(request: Request, card: str | None = None):
             day=today, kind="visitor", subject=digest(f"{today}:{user['login']}"), hits=1
         ).on_conflict_do_nothing())
         if card is not None:
+            # Scope the viewer token to this card. Daily rows expire after seven days.
+            viewer = digest(f"{card}:{user['login']}")
             c.execute(insert(activity).values(
-                day=today, kind="card", subject=card, hits=1
-            ).on_conflict_do_update(
-                index_elements=[a.day, a.kind, a.subject], set_={"hits": a.hits + 1}
-            ))
+                day=today, kind=f"view:{viewer}", subject=card, hits=1
+            ).on_conflict_do_nothing())
         counts = dict(c.execute(
             sa.select(a.day, sa.func.count()).where(
                 a.kind == "visitor", a.day.between(start, today)
             ).group_by(a.day)
         ).all())
-        total = sa.func.sum(a.hits)
+        total = sa.func.count(sa.distinct(a.kind))
         popular = c.execute(
             sa.select(a.subject, total)
             .join_from(activity, employees, employees.c.id == a.subject)
-            .where(a.kind == "card", a.day.between(start, today))
+            .where(a.kind.like("view:%"), a.day.between(start, today))
             .group_by(a.subject).order_by(total.desc(), a.subject).limit(5)
         ).all()
     return {

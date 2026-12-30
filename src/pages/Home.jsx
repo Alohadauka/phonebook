@@ -169,7 +169,7 @@ export default function Home({
       {!query.trim() && (
         <section className="card">
           <h2>Самые просматриваемые карточки</h2>
-          <small className="muted">Просмотры за 7 дней</small>
+          <small className="muted">Уникальные пользователи за 7 дней</small>
           {!popular.length && <p className="muted">{status || "Пока нет просмотров"}</p>}
           <ol className="popular">
             {popular.map(({ user, count }) => (

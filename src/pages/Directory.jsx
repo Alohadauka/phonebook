@@ -26,38 +26,38 @@ export function UserTable({ users, isAdmin, onView, onEdit, onDelete }) {
       <table className="table contacts">
         <thead>
           <tr>
-            <th className="num">№</th>
-            <th>ФИО</th>
-            <th>Воинское звание</th>
-            <th>Должность</th>
-            <th>Воинская часть</th>
-            <th>Подразделение</th>
+            <th>ФИО и звание</th>
+            <th>Должность и подразделение</th>
             <th>Телефон</th>
             <th>Действия</th>
           </tr>
         </thead>
         <tbody>
-          {users.map((user, index) => (
+          {users.map((user) => (
             <tr key={user.id}>
-              <td className="num">{index + 1}</td>
-              <td className="name">{fullName(user)}</td>
-              <td data-label="Звание">{user.rank}</td>
-              <td data-label="Должность">{user.position}</td>
-              <td data-label="Часть">{findUnit(units, user.unitId)?.name || "—"}</td>
-              <td data-label="Подразделение">
-                {findSubdivision(subdivisions, user.subdivisionId)?.name || "—"}
+              <td className="name">
+                <button type="button" className="contact-name" onClick={() => onView(user)}>
+                  {fullName(user)}
+                </button>
+                <small>{user.rank}</small>
+              </td>
+              <td>
+                {user.position}
+                <small>{[findUnit(units, user.unitId)?.name,
+                  findSubdivision(subdivisions, user.subdivisionId)?.name].filter(Boolean).join(" · ")}</small>
               </td>
               <td data-label="Телефон">
                 <div className="phones">
                   {user.internalPhone ? (
-                    <span>{user.internalPhone}</span>
+                    <span>Внутр. {user.internalPhone}</span>
                   ) : null}
                   {user.mobilePhone ? (
                     <a href={`tel:${user.mobilePhone.replace(/[^\d+]/g, "")}`}>
-                      {formatMobile(user.mobilePhone)}
+                      Моб. {formatMobile(user.mobilePhone)}
                     </a>
                   ) : null}
-                  {user.cityPhone && <span>{user.cityPhone}</span>}
+                  {user.cityPhone && <span>Гор. {user.cityPhone}</span>}
+                  {(user.internalPhone || user.mobilePhone || user.cityPhone) && (
                   <button
                     type="button"
                     className="text-btn"
@@ -70,7 +70,7 @@ export function UserTable({ users, isAdmin, onView, onEdit, onDelete }) {
                     }
                   >
                     Копировать
-                  </button>
+                  </button>)}
                   {!user.internalPhone && !user.mobilePhone && !user.cityPhone
                     ? "—"
                     : null}

@@ -1,3 +1,4 @@
+import Theme from "./Theme";
 import { useState, useEffect } from "react";
 
 import { useDirectory } from "./store";
@@ -136,6 +137,7 @@ function Entry({ user }) {
   return (
     <main className="login-screen">
       <section className="login-card">
+        <Theme />
         <div className="identity">
           <div className="brand-mark">ТС</div>Телефонный справочник
         </div>
@@ -358,6 +360,7 @@ export function Gate({ children }) {
   return (
     <main className="login-screen">
       <section className="login-card">
+        <Theme />
         {error ? (
           <>
             <p>{error}</p>

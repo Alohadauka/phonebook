@@ -1,3 +1,4 @@
+import Theme from "./Theme";
 import { Gate, roles, logout } from "./auth";
 import { useEffect, useState } from "react";
 import { findSubdivision, findUnit, formatMobile, fullName } from "./data";
@@ -205,6 +206,7 @@ function Shell({ session }) {
           </div>
           <div className="top-actions">
             <span className="who">{session.displayName}</span>
+            <Theme />
             <button
               type="button"
               className="btn btn-ghost btn-small"

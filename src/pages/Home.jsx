@@ -33,8 +33,25 @@ export default function Home({
     { label: "Телефонные номера", value: phoneCount(users) },
   ];
 
+  const types = [
+    ["Внутренние", "internalPhone"],
+    ["Мобильные", "mobilePhone"],
+    ["Городские", "cityPhone"],
+  ].map(([label, key]) => ({ label, count: users.filter(u => u[key]?.trim()).length }));
+  const total = phoneCount(users);
+  const first = total ? 100 * types[0].count / total : 0;
+  const second = total ? first + 100 * types[1].count / total : 0;
+  const now = new Date();
+  const months = Array.from({ length: 6 }, (_, i) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
+    const end = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+    const count = users.filter(u => u.createdAt >= date && u.createdAt < end).length;
+    return { label: date.toLocaleDateString("ru", { month: "short" }), count };
+  });
+  const peak = Math.max(1, ...months.map(m => m.count));
+
   return (
-    <div className="stack">
+    <div className="stack dashboard">
       <section className="stats">
         {stats.map((item) => (
           <article className="stat" key={item.label}>
@@ -119,10 +136,38 @@ export default function Home({
         ) : null}
       </section>
 
+      {!query.trim() && (
+        <section className="split">
+          <article className="card">
+            <h2>Типы номеров</h2>
+            <div className="distribution">
+              <div className="ring" style={{ "--first": first + "%", "--second": second + "%", background: total ? undefined : "var(--line)" }}>
+                <strong>{total}</strong>
+              </div>
+              <ul>{types.map(t => (
+                <li key={t.label}>{t.label}<b>{t.count}</b></li>
+              ))}</ul>
+            </div>
+          </article>
+          <article className="card">
+            <h2>Новые записи за полгода</h2>
+            <div className="months">
+              {months.map(m => (
+                <div key={m.label}>
+                  <b>{m.count}</b>
+                  <i style={{ height: 78 * m.count / peak }} />
+                  {m.label}
+                </div>
+              ))}
+            </div>
+          </article>
+        </section>
+      )}
       <section className="split">
         <article className="card">
           <h2>Последние изменения</h2>
           <ul className="plain-list">
+            {!recent.length && <li className="muted">Пока нет записей</li>}
             {recent.map((user) => (
               <li key={user.id}>
                 <button type="button" onClick={() => onView(user)}>
@@ -144,7 +189,7 @@ export default function Home({
                 (user) => user.unitId === unit.id,
               ).length;
               const width = users.length
-                ? Math.max(8, Math.round((count / users.length) * 100))
+                ? (count / users.length) * 100
                 : 0;
               return (
                 <li key={unit.id}>

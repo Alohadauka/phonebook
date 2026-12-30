@@ -2,7 +2,6 @@ import { useMemo, useEffect } from "react";
 import {
   compareByName,
   findSubdivision,
-  findUnit,
   formatMobile,
   fullName,
   userMatches,
@@ -11,7 +10,7 @@ import { useDirectory } from "../store";
 import { Empty, Icon } from "../ui";
 
 export function UserTable({ users, isAdmin, onView, onEdit, onDelete }) {
-  const { units, subdivisions, copy } = useDirectory();
+  const { departments, subdivisions, copy } = useDirectory();
   if (users.length === 0) {
     return (
       <Empty
@@ -26,27 +25,29 @@ export function UserTable({ users, isAdmin, onView, onEdit, onDelete }) {
       <table className="table contacts">
         <thead>
           <tr>
-            <th>ФИО и звание</th>
-            <th>Должность и подразделение</th>
-            <th>Телефон</th>
-            <th>Действия</th>
+            <th>Орган управления</th>
+            <th>Должность</th>
+            <th>Воинское звание</th>
+            <th>ФИО</th>
+            <th>Номер телефона</th>
+            <th aria-label="Действия" />
           </tr>
         </thead>
         <tbody>
           {users.map((user) => (
             <tr key={user.id}>
-              <td className="name">
+              <td data-label="Орган управления">
+                {findSubdivision(subdivisions, user.subdivisionId)?.name ||
+                  departments.find(d => d.id === user.departmentId)?.name || "—"}
+              </td>
+              <td data-label="Должность">{user.position || "—"}</td>
+              <td data-label="Воинское звание">{user.rank || "—"}</td>
+              <td className="name" data-label="ФИО">
                 <button type="button" className="contact-name" onClick={() => onView(user)}>
                   {fullName(user)}
                 </button>
-                <small>{user.rank}</small>
               </td>
-              <td>
-                {user.position}
-                <small>{[findUnit(units, user.unitId)?.name,
-                  findSubdivision(subdivisions, user.subdivisionId)?.name].filter(Boolean).join(" · ")}</small>
-              </td>
-              <td data-label="Телефон">
+              <td data-label="Номер телефона">
                 <div className="phones">
                   {user.internalPhone ? (
                     <span>Внутр. {user.internalPhone}</span>

@@ -1005,7 +1005,7 @@ fieldset,
 .table-wrap {
   container-type: inline-size;
 }
-@container (max-width: 719px) {
+@container (max-width: 879px) {
   .contacts,
   .contacts tbody,
   .contacts tr,
@@ -1037,6 +1037,7 @@ fieldset,
   .contacts .row-actions {
     justify-content: flex-start;
   }
+  .contact-name { text-align: left; min-width: 0; }
   .contacts td[data-label] {
     display: grid;
     grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
@@ -1047,6 +1048,7 @@ fieldset,
     content: attr(data-label);
     color: var(--muted);
     font-size: 13px;
+    font-weight: 500;
   }
   .contacts .phones {
     min-width: 0;
@@ -1332,10 +1334,11 @@ fieldset,
 .contact-name { color: var(--blue); background: transparent; padding: 0; text-align: left; border: 0; font-weight: 700; overflow-wrap: anywhere; }
 .contact-name:hover { text-decoration: underline; }
 .contacts small { display: block; color: var(--muted); font-size: 13px; font-weight: 500; margin-top: 3px; }
-@container (min-width: 720px) {
+@container (min-width: 880px) {
   .table.contacts { min-width: 0; table-layout: fixed; font-size: 14px; }
-  .contacts th:last-child { width: 151px; }
-  .contacts td { padding: 9px 12px; }
+  .contacts th:last-child { width: 146px; }
+  .contacts th:nth-child(5) { width: 183px; }
+  .contacts td, .contacts th { padding: 9px 8px; }
   .contacts th { overflow-wrap: anywhere; }
 }
 @media (max-width: 860px) {

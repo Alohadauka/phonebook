@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 import sqlalchemy as sa
 import uvicorn
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -284,18 +284,15 @@ def remove(login: str, actor=Depends(require)):
 
 
 @app.get("/api/history")
-def history(before: int = 2**62, actor=Depends(require)):
+def history(
+    before: int | None = Query(default=None, ge=0, le=2**31 - 1),
+    actor=Depends(require),
+):
+    query = sa.select(audit).order_by(audit.c.id.desc()).limit(100)
+    if before is not None:
+        query = query.where(audit.c.id < before)
     with engine.connect() as c:
-        return (
-            c.execute(
-                sa.select(audit)
-                .where(audit.c.id < before)
-                .order_by(audit.c.id.desc())
-                .limit(100)
-            )
-            .mappings()
-            .all()
-        )
+        return c.execute(query).mappings().all()
 
 
 @app.get("/api/data", dependencies=[Depends(readable)])

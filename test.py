@@ -162,7 +162,11 @@ with TestClient(
     assert report["rows"][1]["error"] and report["rows"][1]["line"] == 3
     assert upload(buf.getvalue(), "xlsx", True, True).status_code == 422
     assert len(data()["state"]["users"]) == 2
-    assert ok(client.get("/api/history"))
+    history = ok(client.get("/api/history"))
+    assert history
+    assert ok(client.get("/api/history", params={"before": history[0]["id"]})) == history[1:]
+    assert ok(client.get("/api/history?before=0")) == []
+    assert client.get("/api/history", params={"before": 2**62}).status_code == 422
     cwd = os.getcwd()
     os.chdir(tmp.name)
     path = ok(client.post("/api/backup"))["name"]

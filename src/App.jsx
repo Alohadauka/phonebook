@@ -1,6 +1,6 @@
 import Theme from "./Theme";
-import { Gate, roles, logout } from "./auth";
-import { useEffect, useState } from "react";
+import { Gate, roles, logout, api } from "./auth";
+import { useEffect, useRef, useState } from "react";
 import { findSubdivision, findUnit, formatMobile, fullName } from "./data";
 import Directory from "./pages/Directory";
 import Home from "./pages/Home";
@@ -100,6 +100,28 @@ function Shell({ session }) {
   const [editId, setEditId] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
   const [viewUser, setViewUser] = useState(null);
+  const [activity, setActivity] = useState(null);
+  const latest = useRef(0);
+
+  function recordActivity(id) {
+    const request = ++latest.current;
+    const path = id ? "activity?card=" + encodeURIComponent(id) : "activity";
+    api(path, {}).then(result => {
+      if (request === latest.current) setActivity(result);
+    }).catch(() => {
+      if (request === latest.current) setActivity({ error: true });
+    });
+  }
+
+  useEffect(() => {
+    recordActivity();
+  }, [page]);
+
+  function showCard(user) {
+    setViewUser(user);
+    recordActivity(user.id);
+  }
+
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
@@ -221,13 +243,14 @@ function Shell({ session }) {
           ) : null}
           {!restricted && page === "home" ? (
             <Home
+              activity={activity}
               query={query}
               onQuery={setQuery}
               onOpenDirectory={() => {
                 directory.setFilters({});
                 openPage("directory");
               }}
-              onView={setViewUser}
+              onView={showCard}
               onCreate={() => openPage("form")}
               isAdmin={canEdit}
             />
@@ -240,7 +263,7 @@ function Shell({ session }) {
               onQuery={setQuery}
               isAdmin={canEdit}
               onCreate={() => openPage("form")}
-              onView={setViewUser}
+              onView={showCard}
               onEdit={(user) => {
                 setReturn(page);
                 setEditId(user.id);
@@ -266,7 +289,7 @@ function Shell({ session }) {
               onQuery={setQuery}
               isAdmin
               onCreate={() => openPage("form")}
-              onView={setViewUser}
+              onView={showCard}
               onEdit={(user) => {
                 setReturn(page);
                 setEditId(user.id);

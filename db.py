@@ -132,3 +132,10 @@ def upgrade():
                     organization="Воинская часть",
                 )
             )
+
+
+activity = sa.Table(
+    "directory_activity", meta,
+    col("day", sa.Date, primary_key=True),
+    key("kind"), key("subject"), col("hits", sa.Integer),
+)

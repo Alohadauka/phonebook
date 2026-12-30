@@ -1,3 +1,6 @@
+from datetime import datetime, timedelta, timezone
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 import ipaddress
 import os
 import time
@@ -31,6 +34,7 @@ from access import (
     require,
 )
 from db import (
+    activity, employees,
     admins,
     audit,
     config,
@@ -114,6 +118,50 @@ async def invalid(req, exc):
 @app.exception_handler(sa.exc.SQLAlchemyError)
 async def conflict(req, exc):
     return error(409, "Ошибка записи в базу. Проверьте данные и обновите страницу.")
+
+
+@app.post("/api/activity")
+def activity_summary(request: Request, card: str | None = None):
+    user = me(request)
+    if user["role"] not in ("viewer", "editor", "admin"):
+        raise HTTPException(403, "Нет доступа к справочнику")
+    today = datetime.now(timezone(timedelta(hours=5))).date()
+    start = today - timedelta(days=6)
+    insert = pg_insert if engine.dialect.name == "postgresql" else sqlite_insert
+    a = activity.c
+    with engine.begin() as c:
+        if card is not None and not c.scalar(
+            sa.select(employees.c.id).where(employees.c.id == card)
+        ):
+            raise HTTPException(404, "Карточка не найдена")
+        c.execute(activity.delete().where(a.day < start))
+        # Deduplicate visits independently of card counts.
+        c.execute(insert(activity).values(
+            day=today, kind="visitor", subject=digest(f"{today}:{user['login']}"), hits=1
+        ).on_conflict_do_nothing())
+        if card is not None:
+            c.execute(insert(activity).values(
+                day=today, kind="card", subject=card, hits=1
+            ).on_conflict_do_update(
+                index_elements=[a.day, a.kind, a.subject], set_={"hits": a.hits + 1}
+            ))
+        counts = dict(c.execute(
+            sa.select(a.day, sa.func.count()).where(
+                a.kind == "visitor", a.day.between(start, today)
+            ).group_by(a.day)
+        ).all())
+        total = sa.func.sum(a.hits)
+        popular = c.execute(
+            sa.select(a.subject, total)
+            .join_from(activity, employees, employees.c.id == a.subject)
+            .where(a.kind == "card", a.day.between(start, today))
+            .group_by(a.subject).order_by(total.desc(), a.subject).limit(5)
+        ).all()
+    return {
+        "days": [{"date": day.isoformat(), "count": counts.get(day, 0)}
+                 for day in (start + timedelta(days=i) for i in range(7))],
+        "popular": [{"id": key, "count": count} for key, count in popular],
+    }
 
 
 @app.get("/api/me")

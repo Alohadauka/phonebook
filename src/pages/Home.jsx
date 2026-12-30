@@ -10,6 +10,7 @@ import { useDirectory } from "../store";
 import { Icon } from "../ui";
 
 export default function Home({
+  activity,
   query,
   onQuery,
   onOpenDirectory,
@@ -33,12 +34,12 @@ export default function Home({
     { label: "Телефонные номера", value: phoneCount(users) },
   ];
 
-  const types = [
-    ["Внутренние", "internalPhone"],
-    ["Мобильные", "mobilePhone"],
-  ].map(([label, key]) => ({ label, count: users.filter(u => u[key]?.trim()).length }));
-  const total = phoneCount(users);
-  const first = total ? 100 * types[0].count / total : 0;
+  const days = activity?.days || [];
+  const dailyPeak = Math.max(1, ...days.map(day => day.count));
+  const popular = (activity?.popular || []).map(({ id, count }) => ({
+    user: users.find(user => user.id === id), count,
+  })).filter(row => row.user);
+  const status = !activity ? "Загрузка…" : activity.error ? "Статистика недоступна" : null;
   const now = new Date();
   const months = Array.from({ length: 6 }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
@@ -137,15 +138,19 @@ export default function Home({
       {!query.trim() && (
         <section className="split">
           <article className="card">
-            <h2>Типы номеров</h2>
-            <div className="distribution">
-              <div className="ring" style={{ "--first": first + "%", background: total ? undefined : "var(--line)" }}>
-                <strong>{total}</strong>
+            <h2>Активность за 7 дней</h2>
+            <small className="muted">Уникальные пользователи за день · UTC+5</small>
+            {status ? <p className="muted">{status}</p> : (
+              <div className="months daily">
+                {days.map(({ date, count }) => (
+                  <div key={date}>
+                    <b>{count}</b>
+                    <i style={{ height: 78 * count / dailyPeak }} />
+                    <time dateTime={date}>{date.slice(8)}.{date.slice(5, 7)}</time>
+                  </div>
+                ))}
               </div>
-              <ul>{types.map(t => (
-                <li key={t.label}>{t.label}<b>{t.count}</b></li>
-              ))}</ul>
-            </div>
+            )}
           </article>
           <article className="card">
             <h2>Новые записи за полгода</h2>
@@ -159,6 +164,22 @@ export default function Home({
               ))}
             </div>
           </article>
+        </section>
+      )}
+      {!query.trim() && (
+        <section className="card">
+          <h2>Самые просматриваемые карточки</h2>
+          <small className="muted">Просмотры за 7 дней</small>
+          {!popular.length && <p className="muted">{status || "Пока нет просмотров"}</p>}
+          <ol className="popular">
+            {popular.map(({ user, count }) => (
+              <li key={user.id}>
+                <button type="button" onClick={() => onView(user)}>
+                  <span>{fullName(user)}</span><b>{count}</b>
+                </button>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
       <section className="split">

@@ -1296,34 +1296,13 @@ fieldset,
 .dashboard .plain-list { margin-top: 12px; }
 .dashboard .plain-list button:hover { background: var(--hover); }
 .dashboard .plain-list button { flex-direction: column; gap: 3px; }
-.distribution,.months {
+.months {
   display: flex;
   align-items: center;
   gap: 16px;
   margin-top: 14px;
   min-height: 130px;
 }
-.distribution { flex-wrap: wrap; justify-content: space-around; }
-.ring {
-  width: 120px;
-  aspect-ratio: 1;
-  padding: 16px;
-  border-radius: 50%;
-  background: conic-gradient(var(--chart) var(--first),var(--mobile) var(--first));
-}
-.ring strong {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  border-radius: 50%;
-  background: var(--surface,white);
-  font-size: 20px;
-}
-.distribution ul { flex: 1 1 160px; list-style: none; margin: 0; padding: 0; }
-.distribution li { display: flex; gap: 8px; align-items: center; font-size: 14px; padding: 5px 0; }
-.distribution b { margin-left: auto; }
-.distribution li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--chart); }
-.distribution li:nth-child(2)::before { background: var(--mobile); }
 .months { align-items: flex-end; gap: 4px; }
 .months div { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
 .months b { color: var(--text); }
@@ -1352,7 +1331,7 @@ fieldset,
   .dashboard .section-head button { width: 100%; }
 }
 
-[data-theme="dark"] :is(.brand-mark, .nav-item.active, .btn-primary, .ring) {
+[data-theme="dark"] :is(.brand-mark, .nav-item.active, .btn-primary) {
   box-shadow: 0 0 16px #a077ff24;
 }
 [data-theme="dark"] .stat strong {
@@ -1364,3 +1343,24 @@ fieldset,
 [data-theme="dark"] :is(.field input, .field select, .filters select, .search-compact, .search-large):focus-within {
   box-shadow: 0 0 0 3px #b292fb22;
 }
+
+
+.daily i { background: var(--mobile); }
+.daily time { font-size: clamp(10px, 2.6vw, 12px); }
+.daily div { min-width: 0; }
+.popular { margin: 10px 0 0; padding-left: 24px; }
+.popular li::marker { color: var(--muted); }
+.popular button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+.popular button:hover { background: var(--hover, #f8fafc); }
+.popular b { color: var(--blue); font-variant-numeric: tabular-nums; }

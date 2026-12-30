@@ -150,7 +150,7 @@ with TestClient(
     book = load_workbook(
         io.BytesIO(client.get("/api/export/xlsx?template=true").content)
     )
-    row = ["", "Попов", "Илья", "", "Майор", "Юрист", "Часть", "Связь", "Отдел", "0011"]
+    row = ["Связь", "Юрист", "Майор", "Попов Илья", "0011", "Часть", "Отдел"]
     book.active.append(row)
     buf = io.BytesIO()
     book.save(buf)
@@ -183,16 +183,8 @@ with TestClient(
     for person, unit in [("Сидоров", 97638), ("Акимов", " 97638 "), ("Белов", "22222")]:
         book.active.append(
             [
-                "",
-                person,
-                "Илья",
-                "",
-                "Майор",
-                "Юрист",
-                unit,
                 "Штаб" if person != "Акимов" else " штаб ",
-                "Отдел  2",
-                "0011",
+                "Юрист", "Майор", person + " Илья", "0011", unit, "Отдел  2",
             ]
         )
     buf = io.BytesIO()
@@ -206,26 +198,15 @@ with TestClient(
     assert data() == before
     assert upload(raw, "xlsx", True, True).status_code == 409
     book.active.append(
-        [
-            "",
-            "Сидоров",
-            "Илья",
-            "",
-            "Майор",
-            "Юрист",
-            "97638",
-            "Штаб",
-            "Отдел 2",
-            "0011",
-        ]
+        ["Штаб", "Юрист", "Майор", "Сидоров Илья", "0011", "97638", "Отдел 2"]
     )
     book.active.append(
-        ["", "Петров", "Илья", "", "Майор", "Юрист", "99999", "", "", "0011"]
+        ["", "Юрист", "Майор", "Петров Илья", "0011", "99999"]
     )
     buf = io.BytesIO()
     book.save(buf)
     errors = ok(upload(buf.getvalue(), "xlsx"))["rows"]
-    assert "Дубликат" in errors[-2]["error"] and "Подразделение" in errors[-1]["error"]
+    assert "Дубликат" in errors[-2]["error"] and "Орган управления" in errors[-1]["error"]
     assert upload(buf.getvalue(), "xlsx", True, True, True).status_code == 422
     assert data() == before
     ok(upload(raw, "xlsx", True, create_missing=True))

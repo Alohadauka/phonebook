@@ -8,7 +8,7 @@ from fastapi import HTTPException, Response
 from openpyxl import Workbook, load_workbook
 from pydantic import ValidationError
 
-from directory import Person, clean, field_labels, matches
+from directory import Person, clean, digits, field_labels, matches
 
 fields = dict(
     id="ID",
@@ -27,6 +27,35 @@ fields = dict(
     room="Кабинет",
     notes="Примечание",
 )
+columns = dict(
+    subdivisionId="Орган управления",
+    position="Должность",
+    rank="Воинское звание",
+    fullName="ФИО",
+    phones="Номер телефона",
+    unitId="Воинская часть",
+    departmentId="Отдел",
+    email="Почта",
+    id="ID",
+)
+
+
+def unpack_contact(values):
+    parts = values.pop("fullName").split(maxsplit=2)
+    if len(parts) < 2:
+        raise ValueError("Укажите фамилию и имя в колонке ФИО")
+    values["lastName"], values["firstName"], values["middleName"] = (parts + [""])[:3]
+    values["internalPhone"] = values["mobilePhone"] = ""
+    for number in values.pop("phones").split("/"):
+        number = number.strip()
+        if not number:
+            continue
+        key = "internalPhone" if len(digits(number)) <= 8 else "mobilePhone"
+        if values[key]:
+            raise ValueError("Укажите один внутренний и один мобильный номер через /")
+        values[key] = number
+
+
 refs = {
     "unitId": "units",
     "subdivisionId": "subdivisions",
@@ -47,12 +76,13 @@ def errors(exc):
 
 def export(state, fmt, template):
     names = {k: {x["id"]: x["name"] for x in state[v]} for k, v in refs.items()}
-    rows = [list(fields.values())]
+    rows = [list(columns.values())]
     if not template:
         for u in sorted(state["users"], key=lambda x: x["lastName"].casefold()):
-            rows.append(
-                [names[k].get(u[k], "") if k in names else u[k] for k in fields]
-            )
+            row = dict(u)
+            row["fullName"] = " ".join(filter(None, (u["lastName"], u["firstName"], u["middleName"])))
+            row["phones"] = " / ".join(filter(None, (u["internalPhone"], u["mobilePhone"])))
+            rows.append([names[k].get(row[k], "") if k in names else row[k] for k in columns])
     if fmt == "csv":
         buf = io.StringIO()
         writer = csv.writer(buf, delimiter=";")
@@ -73,7 +103,7 @@ def export(state, fmt, template):
                 cell.data_type = "s"
                 cell.number_format = "@"
                 if i == 1:
-                    sheet.column_dimensions[cell.column_letter].width = 24
+                    sheet.column_dimensions[cell.column_letter].width = 38 if j in (1, 4, 5) else 25
                     sheet.column_dimensions[cell.column_letter].number_format = "@"
         buf = io.BytesIO()
         book.save(buf)
@@ -118,8 +148,9 @@ def prepare(state, raw, filename):
     try:
         source = parse(raw, filename)
         headers = [clean(h) for h in next(source)]
+        schema = columns if clean("ФИО") in headers else fields
         if len(headers) != len(set(headers)) or set(headers) != {
-            clean(x) for x in fields.values()
+            clean(x) for x in schema.values()
         }:
             raise HTTPException(422, "Названия столбцов должны совпадать с шаблоном")
         rows = []
@@ -159,18 +190,20 @@ def prepare(state, raw, filename):
             if len(row) > len(headers):
                 raise ValueError("Лишние столбцы")
             values = dict(zip(headers, row))
-            x = {k: values.get(clean(v), "").strip() for k, v in fields.items()}
+            x = {k: values.get(clean(v), "").strip() for k, v in schema.items()}
             if any(v.startswith("=") for v in x.values()):
                 raise ValueError("Замените формулы значениями")
+            if schema is columns:
+                unpack_contact(x)
             for key, name in refs.items():
                 if not x[key] and key == "departmentId":
                     continue
                 title = " ".join(x[key].split())
                 if not title:
-                    raise ValueError(f"Не заполнено обязательное поле «{fields[key]}»")
+                    raise ValueError(f"Не заполнено обязательное поле «{schema[key]}»")
                 if len(title) > 256:
                     raise ValueError(
-                        f"Поле «{fields[key]}» не должно превышать 256 символов"
+                        f"Поле «{schema[key]}» не должно превышать 256 символов"
                     )
                 parent = x["unitId"] if key == "subdivisionId" else None
                 lookup = (parent, clean(title))

@@ -53,6 +53,7 @@ def restore(path):
         if src.execute("SELECT version_num FROM alembic_version").fetchone() not in [
             ("1c276b354cf4",),
             ("24c530b79a02",),
+            ("72ef186c41b2",),
         ]:
             raise ValueError("Другая версия схемы")
         for table in [

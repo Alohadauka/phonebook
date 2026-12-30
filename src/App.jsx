@@ -108,6 +108,27 @@ function Shell({ session }) {
     document.title = `${TITLES[page]} — ${directory.settings.systemName}`;
   }, [page, directory.settings.systemName]);
 
+  useEffect(() => {
+    if (!navOpen) return;
+    const desktop = window.matchMedia("(min-width: 861px)");
+    const close = () => setNavOpen(false);
+    const escape = (event) => {
+      if (event.key === "Escape") close();
+    };
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    document.querySelector(".sidebar .active")?.focus({ preventScroll: true });
+    desktop.addEventListener("change", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      root.style.overflow = previous;
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("keydown", escape);
+      document.querySelector(".menu-btn")?.focus({ preventScroll: true });
+    };
+  }, [navOpen]);
+
   function openPage(id) {
     if (id === "form") {
       setReturn(page === "users" ? "users" : "directory");
@@ -125,7 +146,7 @@ function Shell({ session }) {
   const restricted = !allowed(page);
   return (
     <div className="app">
-      <aside className={navOpen ? "sidebar open" : "sidebar"}>
+      <aside id="navigation" className={navOpen ? "sidebar open" : "sidebar"}>
         <div className="brand">
           <div className="brand-mark">ТС</div>
           <div>
@@ -163,12 +184,14 @@ function Shell({ session }) {
         />
       ) : null}
 
-      <div className="workspace">
+      <div className="workspace" inert={navOpen ? "" : undefined}>
         <header className="topbar">
           <button
             type="button"
             className="icon-btn menu-btn"
             aria-label="Открыть меню"
+            aria-controls="navigation"
+            aria-expanded={navOpen}
             onClick={() => setNavOpen(true)}
           >
             <Icon name="menu" />
@@ -185,10 +208,11 @@ function Shell({ session }) {
             <button
               type="button"
               className="btn btn-ghost btn-small"
+              aria-label="Выйти"
               onClick={logout}
             >
               <Icon name="logout" />
-              Выйти
+              <span>Выйти</span>
             </button>
           </div>
         </header>

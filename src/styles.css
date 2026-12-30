@@ -698,10 +698,16 @@ h2 {
   .sidebar {
     position: fixed;
     z-index: 15;
+    left: 0;
+    width: min(var(--sidebar), calc(100% - 48px));
+    height: 100dvh;
+    overscroll-behavior: contain;
+    visibility: hidden;
     transform: translateX(-105%);
     transition: transform 0.18s ease;
   }
   .sidebar.open {
+    visibility: visible;
     transform: translateX(0);
   }
   .scrim {
@@ -711,6 +717,10 @@ h2 {
     border: 0;
     background: rgba(16, 42, 67, 0.4);
     z-index: 12;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    touch-action: none;
   }
   .content,
   .topbar {
@@ -960,6 +970,42 @@ fieldset,
   .card {
     padding: 14px;
   }
+  .content {
+    padding: 14px clamp(10px, 3vw, 16px);
+  }
+  .topbar {
+    flex: none;
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+  }
+  .topbar > div:first-of-type {
+    min-width: 0;
+  }
+  .topbar h1 {
+    line-height: 1.3;
+  }
+  .topbar button, .contacts .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .filters input, .filters select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .top-actions button span {
+    display: none;
+  }
+  .top-actions button {
+    padding: 0;
+  }
+}
+.who {
+  max-width: 18vw;
+}
+.table-wrap {
+  container-type: inline-size;
+}
+@container (max-width: 979px) {
   .contacts,
   .contacts tbody,
   .contacts tr,
@@ -991,6 +1037,28 @@ fieldset,
   .contacts .row-actions {
     justify-content: flex-start;
   }
+  .contacts td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+  }
+  .contacts td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .contacts .phones {
+    min-width: 0;
+  }
+  .contacts .name {
+    padding-bottom: 8px;
+  }
+  .contacts .row-actions {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 860px) {
   .details dd {
     margin: 0;
   }

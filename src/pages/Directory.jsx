@@ -41,13 +41,13 @@ export function UserTable({ users, isAdmin, onView, onEdit, onDelete }) {
             <tr key={user.id}>
               <td className="num">{index + 1}</td>
               <td className="name">{fullName(user)}</td>
-              <td>{user.rank}</td>
-              <td>{user.position}</td>
-              <td>{findUnit(units, user.unitId)?.name || "—"}</td>
-              <td>
+              <td data-label="Звание">{user.rank}</td>
+              <td data-label="Должность">{user.position}</td>
+              <td data-label="Часть">{findUnit(units, user.unitId)?.name || "—"}</td>
+              <td data-label="Подразделение">
                 {findSubdivision(subdivisions, user.subdivisionId)?.name || "—"}
               </td>
-              <td>
+              <td data-label="Телефон">
                 <div className="phones">
                   {user.internalPhone ? (
                     <span>{user.internalPhone}</span>

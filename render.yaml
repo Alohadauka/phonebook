@@ -1,0 +1,25 @@
+databases:
+  - name: phonebook-db
+    plan: free
+    region: frankfurt
+    ipAllowList: []
+services:
+  - type: web
+    name: phonebook-alohadauka
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build && pip install -r requirements.txt 'psycopg[binary]>=3.2,<4'
+    startCommand: python render_start.py
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: NODE_VERSION
+        value: "22.16.0"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: phonebook-db
+          property: connectionString
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
